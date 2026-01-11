@@ -114,3 +114,15 @@ export interface AIInsight {
   concerns: string[];
   recommendations: string[];
 }
+
+// Updated AIAdvice to include sources field
+export interface AIAdvice {
+  summary: string;
+  concerns: string[];
+  selfCareTips: string[];
+  healthInsight: string;
+  recipes: Recipe[];
+  affirmation: string;
+  sources: string[]; // New field for sources of information
+}
+

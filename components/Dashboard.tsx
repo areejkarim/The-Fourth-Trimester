@@ -11,6 +11,13 @@ interface Props {
   isAnalysing: boolean;
 }
 
+interface DashboardProps {
+  state: PostpartumState;
+  onCheckIn: (checkIn: CheckIn) => void;
+  aiAdvice: AIAdvice | null;
+  isAnalysing: boolean;
+}
+
 const Dashboard: React.FC<Props> = ({ state, onCheckIn, aiAdvice, isAnalysing }) => {
   const [showCheckIn, setShowCheckIn] = useState(false);
   const [formData, setFormData] = useState<Partial<CheckIn>>({
@@ -49,6 +56,31 @@ const Dashboard: React.FC<Props> = ({ state, onCheckIn, aiAdvice, isAnalysing })
               </div>
               <div className="absolute -top-2 -right-2 bg-[#FF80AB] p-2 rounded-full shadow-md animate-bounce border-2 border-white">
                 <Flame size={16} className="text-white" fill="white" />
+
+              
+                {/* Sources / Evidence (RAG Grounding) */}
+{aiAdvice.sources && aiAdvice.sources.length > 0 && (
+  <div className="bg-[#FDF8F9] p-5 rounded-[24px] border border-[#FFE4E1]">
+    <h4 className="text-[10px] font-black uppercase tracking-widest text-[#BCAAA4] mb-3 flex items-center gap-2">
+      <Info size={14} /> Sources & Evidence
+    </h4>
+    <ul className="space-y-2 text-xs">
+      {aiAdvice.sources.map((url, i) => (
+        <li key={i}>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[#FF80AB] underline hover:text-[#D81B60] transition-colors"
+          >
+            View medical reference
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
               </div>
             </div>
             <div>

@@ -12,6 +12,7 @@ export const analyzePostpartumHealth = async (
     `Date: ${c.date}, Mood: ${c.mood}/5, Pain: ${c.pain}/5, Swelling: ${c.swelling}, Fatigue: ${c.fatigue}/5, Milk: ${c.milkSupply}`
   ).join(' | ');
 
+  /*
   const prompt = `You are an expert postpartum wellness assistant. 
   Profile: ${profile.name}, Birth: ${profile.birthType}, Medical History: ${profile.medicalNotes}.
   Recent Symptoms: ${checkInSummary}.
@@ -24,8 +25,36 @@ export const analyzePostpartumHealth = async (
   5. A beautiful spring affirmation.
   
   The recipes MUST be "VERY EASY" (3-5 ingredients max, minimal prep) for a tired mother.`;
+*/
 
-  const response = await ai.models.generateContent({
+  const prompt = `
+You are an expert postpartum wellness assistant.
+
+IMPORTANT RULES:
+- Use evidence from authoritative medical sources only (NIH, CDC, WHO, Mayo Clinic, peer-reviewed research).
+- Do NOT provide diagnosis or treatment plans.
+- Provide educational, supportive guidance only.
+- If evidence is uncertain or limited, state that clearly.
+
+Profile:
+Name: ${profile.name}
+Birth Type: ${profile.birthType}
+Medical Notes: ${profile.medicalNotes}
+
+Recent Symptoms:
+${checkInSummary}
+
+Please provide:
+1. A warm, supportive recovery summary.
+2. Any clinical concerns based on symptoms (educational only).
+3. 3 basic self-care tips.
+4. If medical notes mention something like "low iron" or "anemia":
+   - Include a clear "Health Insight" section.
+   - Include 1–2 VERY EASY recipes (3–5 ingredients, minimal prep).
+5. A gentle spring-themed affirmation.
+`;
+
+ /* const response = await ai.models.generateContent({
     model: "gemini-3-flash-preview",
     contents: prompt,
     config: {
@@ -55,9 +84,51 @@ export const analyzePostpartumHealth = async (
       }
     }
   });
+  */
+
+  //implement AI with RAG using Google Search tool
+  const response = await ai.models.generateContent({
+  model: "gemini-3-flash-preview",
+  contents: prompt,
+  config: {
+    tools: [{ googleSearch: {} }], // THIS IS THE RAG PIPELINE
+    responseMimeType: "application/json",
+    responseSchema: {
+      type: Type.OBJECT,
+      properties: {
+        summary: { type: Type.STRING },
+        concerns: { type: Type.ARRAY, items: { type: Type.STRING } },
+        selfCareTips: { type: Type.ARRAY, items: { type: Type.STRING } },
+        healthInsight: { type: Type.STRING },
+        recipes: {
+          type: Type.ARRAY,
+          items: {
+            type: Type.OBJECT,
+            properties: {
+              name: { type: Type.STRING },
+              ingredients: { type: Type.ARRAY, items: { type: Type.STRING } },
+              instructions: { type: Type.STRING }
+            },
+            required: ["name", "ingredients", "instructions"]
+          }
+        },
+        affirmation: { type: Type.STRING }
+      },
+      required: ["summary", "concerns", "selfCareTips", "healthInsight", "recipes", "affirmation"]
+    }
+  }
+});
+
+const sources =
+  response.candidates?.[0]?.groundingMetadata?.groundingChunks
+    ?.map((chunk: any) => chunk.web?.uri)
+    ?.filter(Boolean) || [];
 
   try {
-    return JSON.parse(response.text.trim());
+    const parsed = JSON.parse(response.text.trim());
+
+    return { ...parsed, sources };
+    //return JSON.parse(response.text.trim());
   } catch (e) {
     console.error("AI Parsing Error", e);
     return {
@@ -66,7 +137,8 @@ export const analyzePostpartumHealth = async (
       selfCareTips: ["Rest whenever possible", "Stay hydrated", "Gentle stretching"],
       healthInsight: "Remember to follow any specific supplement guides from your doctor.",
       recipes: [{ name: "Simple Morning Oats", ingredients: ["Oats", "Spinach", "Egg"], instructions: "Stir together for a savory iron-rich bowl." }],
-      affirmation: "You are blooming exactly as you should."
+      affirmation: "You are blooming exactly as you should.",
+      sources: [] 
     };
   }
 };
