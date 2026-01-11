@@ -1,20 +1,14 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+The Fourth Trimester
 
-# Run and deploy your AI Studio app
+**A personalized postpartum wellness companion**  
 
-This contains everything you need to run your app locally.
+This app helps new mothers track their recovery, mood, and health after childbirth. Using **AI-powered analysis** with Google Gemini, it provides:  
 
-View your app in AI Studio: https://ai.studio/apps/drive/1E1Y_3PYm2hOSM5IU5bFz3BTeb2LtNfsC
+- **Daily wellness insights** based on check-ins  
+- **Self-care tips** and reminders  
+- **Super-easy, nutrient-focused recipes**  
+- **Community support & local meetups**  
 
-## Run Locally
+The AI leverages a **RAG (Retrieval-Augmented Generation) pipeline** to ground advice in trusted sources, ensuring safe and up-to-date guidance.  
 
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Built with **React**, **TypeScript**, and **Gemini AI Services** for real-time, personalized feedback.  
