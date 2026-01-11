@@ -1,0 +1,7 @@
+{
+  "name": "The Fourth Trimester",
+  "description": "An AI-powered wellness companion for new mothers to track recovery and connect locally.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
